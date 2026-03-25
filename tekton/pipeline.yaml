@@ -1,0 +1,28 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: python-app-pipeline
+spec:
+  params:
+    - name: repo-url
+    - name: image
+  tasks:
+    - name: clone
+      taskRef:
+        name: git-clone
+      params:
+        - name: repo-url
+          value: $(params.repo-url)
+
+    - name: build
+      runAfter: ["clone"]
+      taskRef:
+        name: build-push
+      params:
+        - name: image
+          value: $(params.image)
+
+    - name: deploy
+      runAfter: ["build"]
+      taskRef:
+        name: deploy
